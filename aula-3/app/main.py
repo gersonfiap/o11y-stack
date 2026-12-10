@@ -1,6 +1,6 @@
 """API da Loja. O agente do OpenTelemetry a instrumenta: métricas no Prometheus, logs no Loki e traces no Tempo."""
 import asyncio, logging, math, random, traceback
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import JSONResponse
 from opentelemetry import metrics, trace
 
@@ -30,7 +30,7 @@ async def erro_interno(request, exc):
 
 
 @app.get("/produtos")
-async def listar(por_pagina: int = 10):
+async def listar(por_pagina: int = Query(10, ge=1)):
     with tracer.start_as_current_span("consultar banco"):
         await asyncio.sleep(random.uniform(0.01, 0.05))
     paginas = math.ceil(len(PRODUTOS) / por_pagina)
@@ -48,7 +48,7 @@ async def detalhar(pid: int):
 
 
 @app.post("/checkout")
-async def checkout(parcelas: int = 1):
+async def checkout(parcelas: int = Query(1, ge=1)):
     valor_parcela = 100 / parcelas
     try:
         with tracer.start_as_current_span("fila do gateway"):
